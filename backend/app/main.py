@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.routes import appointments, coaches, dashboard, students
-from app.store import seed_data
+from app.store import load_data, seed_data
 
 
 app = FastAPI(title="Driving School Booking API", version="1.0.0")
@@ -18,6 +18,7 @@ app.add_middleware(
 
 @app.on_event("startup")
 def startup() -> None:
+    load_data()
     seed_data()
 
 

@@ -1,7 +1,12 @@
+import json
+import os
 from datetime import datetime, timedelta
+from pathlib import Path
 
 from app.models import Appointment, AppointmentStatus, CancelRule, Coach, Student
 
+
+DATA_FILE = Path(os.environ.get("DATA_FILE", Path(__file__).parent.parent / "data.json"))
 
 students: dict[int, Student] = {}
 coaches: dict[int, Coach] = {}
@@ -14,6 +19,45 @@ _ids = {"student": 0, "coach": 0, "appointment": 0}
 def next_id(kind: str) -> int:
     _ids[kind] += 1
     return _ids[kind]
+
+
+def save_data() -> None:
+    data = {
+        "students": {str(k): v.model_dump(mode="json") for k, v in students.items()},
+        "coaches": {str(k): v.model_dump(mode="json") for k, v in coaches.items()},
+        "appointments": {str(k): v.model_dump(mode="json") for k, v in appointments.items()},
+        "cancel_rule": cancel_rule.model_dump(),
+        "_ids": _ids,
+    }
+    DATA_FILE.parent.mkdir(parents=True, exist_ok=True)
+    with open(DATA_FILE, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+
+def load_data() -> None:
+    global cancel_rule
+    if not DATA_FILE.exists():
+        return
+    with open(DATA_FILE, "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    students.clear()
+    for k, v in data.get("students", {}).items():
+        students[int(k)] = Student(**v)
+
+    coaches.clear()
+    for k, v in data.get("coaches", {}).items():
+        coaches[int(k)] = Coach(**v)
+
+    appointments.clear()
+    for k, v in data.get("appointments", {}).items():
+        appointments[int(k)] = Appointment(**v)
+
+    if "cancel_rule" in data:
+        cancel_rule = CancelRule(**data["cancel_rule"])
+
+    if "_ids" in data:
+        _ids.update(data["_ids"])
 
 
 def seed_data() -> None:
@@ -63,3 +107,5 @@ def seed_data() -> None:
     )
     appointments[appt.id] = appt
     appointments[done.id] = done
+
+    save_data()

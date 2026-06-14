@@ -4,7 +4,7 @@ from fastapi import HTTPException, status
 
 from app.models import Appointment, AppointmentStatus
 from app.schemas import AppointmentCreate, AppointmentRead
-from app.store import appointments, cancel_rule, coaches, next_id, students
+from app.store import appointments, cancel_rule, coaches, next_id, save_data, students
 
 
 def appointment_to_read(appointment: Appointment) -> AppointmentRead:
@@ -74,6 +74,7 @@ def create_appointment(payload: AppointmentCreate) -> AppointmentRead:
         created_at=datetime.now(),
     )
     appointments[appointment.id] = appointment
+    save_data()
     return appointment_to_read(appointment)
 
 
@@ -103,4 +104,5 @@ def cancel_appointment(appointment_id: int, reason: str) -> AppointmentRead:
     appointment.cancelled_at = datetime.now()
     appointment.cancel_reason = reason
     appointments[appointment.id] = appointment
+    save_data()
     return appointment_to_read(appointment)

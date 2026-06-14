@@ -39,3 +39,7 @@ Thumbs.db
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+
+# Persistent data
+data.json
+backend/data.json

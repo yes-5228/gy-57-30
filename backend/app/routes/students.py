@@ -2,7 +2,7 @@ from fastapi import APIRouter
 
 from app.models import Student
 from app.schemas import StudentCreate, StudentRead
-from app.store import next_id, students
+from app.store import next_id, save_data, students
 
 router = APIRouter()
 
@@ -16,4 +16,5 @@ def list_students() -> list[Student]:
 def create_student(payload: StudentCreate) -> Student:
     student = Student(id=next_id("student"), **payload.model_dump())
     students[student.id] = student
+    save_data()
     return student
